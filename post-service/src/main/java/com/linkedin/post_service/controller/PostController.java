@@ -14,7 +14,7 @@ import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/posts")
+@RequestMapping("/core")
 public class PostController {
 
     private final PostService postService;
@@ -24,7 +24,7 @@ public class PostController {
             @RequestBody PostCreateRequestDto postCreateRequestDto,
             HttpServletRequest httpServletRequest) {
         return new ResponseEntity<>(
-                postService.createPost(postCreateRequestDto,1L), HttpStatus.CREATED);
+                postService.createPost(postCreateRequestDto), HttpStatus.CREATED);
     }
 
     @GetMapping("/{postId}")
@@ -34,8 +34,8 @@ public class PostController {
     }
 
     @GetMapping("/users/{userId}/allPosts")
-    public ResponseEntity<List<PostDto>> getAllPostsOfUser(@PathVariable Long userId) {
-        List<PostDto> posts = postService.getAllPostsOfUser(userId);
+    public ResponseEntity<List<PostDto>> getAllPostsOfUser() {
+        List<PostDto> posts = postService.getAllPostsOfUser();
         return ResponseEntity.ok(posts);
     }
 }

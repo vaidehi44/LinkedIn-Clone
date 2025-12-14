@@ -1,5 +1,8 @@
 package com.linkedin.post_service.service;
 
+import com.linkedin.post_service.auth.UserContextHolder;
+import com.linkedin.post_service.clients.ConnectionClient;
+import com.linkedin.post_service.dto.PersonDto;
 import com.linkedin.post_service.dto.PostCreateRequestDto;
 import com.linkedin.post_service.dto.PostDto;
 import com.linkedin.post_service.entity.Post;
@@ -20,13 +23,20 @@ public class PostService {
 
     private final PostRepository postRepository;
     private final ModelMapper modelMapper;
+    private final ConnectionClient connectionClient;
 
-    public PostDto createPost(PostCreateRequestDto postCreateRequestDto, Long userId) {
+    public PostDto createPost(PostCreateRequestDto postCreateRequestDto) {
+        Long userId = UserContextHolder.getCurrentUserId();
         log.debug("Creating post for user with id: {}", userId);
+
         Post createdPost = modelMapper.map(postCreateRequestDto, Post.class);
         createdPost.setUserId(userId);
 
         Post savedPost = postRepository.save(createdPost);
+
+        List<PersonDto> firstConnections = connectionClient.getFirstConnections();
+        //TODO: Send notifications to first connections about new post
+
         return modelMapper.map(savedPost, PostDto.class);
     }
 
@@ -37,7 +47,8 @@ public class PostService {
         return modelMapper.map(post, PostDto.class);
     }
 
-    public List<PostDto> getAllPostsOfUser(Long userId) {
+    public List<PostDto> getAllPostsOfUser() {
+        Long userId = UserContextHolder.getCurrentUserId();
         List<Post> posts = postRepository.findByUserId(userId);
 
         return posts

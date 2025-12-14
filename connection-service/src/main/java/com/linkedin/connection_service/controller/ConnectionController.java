@@ -19,8 +19,8 @@ public class ConnectionController {
 
     private final ConnectionService connectionService;
 
-    @GetMapping("/{userId}")
-    public ResponseEntity<List<Person>> getFirstConnections(@PathVariable Long userId) {
-        return new ResponseEntity<>(connectionService.getFirstConnections(userId), HttpStatus.OK);
+    @GetMapping("/first-degree")
+    public ResponseEntity<List<Person>> getFirstConnections() {
+        return new ResponseEntity<>(connectionService.getFirstConnections(), HttpStatus.OK);
     }
 }

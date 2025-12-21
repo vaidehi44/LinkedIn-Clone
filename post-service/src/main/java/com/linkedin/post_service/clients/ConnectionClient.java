@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 import java.util.List;
 
-@FeignClient(name = "connection-service", path = "/connections")
+@FeignClient(name = "connection-service", url = "http://localhost:9030", path = "/connections")
 public interface ConnectionClient {
 
     @GetMapping("/core/first-degree")

@@ -1,7 +1,9 @@
 package com.linkedin.post_service.service;
 
+import com.linkedin.post_service.auth.UserContextHolder;
 import com.linkedin.post_service.entity.Post;
 import com.linkedin.post_service.entity.PostLike;
+import com.linkedin.post_service.event.PostLikedEvent;
 import com.linkedin.post_service.exception.BadRequestException;
 import com.linkedin.post_service.exception.ResourceNotFoundException;
 import com.linkedin.post_service.repository.PostLikeRepository;
@@ -9,6 +11,7 @@ import com.linkedin.post_service.repository.PostRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -19,9 +22,12 @@ public class PostLikeService {
     private final PostRepository postRepository;
     private final PostLikeRepository postLikeRepository;
     private final ModelMapper modelMapper;
+    private final KafkaTemplate<Long, PostLikedEvent> kafkaTemplate;
 
-    public void likePost(Long postId, Long userId) {
+    public void likePost(Long postId) {
+        Long userId = UserContextHolder.getCurrentUserId();
         log.info("Attempting to like the post with id: {}", postId);
+
         Post post = postRepository.findById(postId).orElseThrow(() ->
                 new ResourceNotFoundException("Post not found with id: "+postId));
 
@@ -33,10 +39,19 @@ public class PostLikeService {
                 .userId(userId)
                 .build();
         postLikeRepository.save(newLike);
+
+        PostLikedEvent postLikedEvent = PostLikedEvent.builder()
+                .postId(postId)
+                .creatorId(post.getUserId())
+                .likedByUserId(userId)
+                .build();
+        kafkaTemplate.send("post-liked-topic", postLikedEvent);
     }
 
-    public void unlikePost(Long postId, Long userId) {
+    public void unlikePost(Long postId) {
+        Long userId = UserContextHolder.getCurrentUserId();
         log.info("Attempting to unlike the post with id: {}", postId);
+
         Post post = postRepository.findById(postId).orElseThrow(() ->
                 new ResourceNotFoundException("Post not found with id: "+postId));
 

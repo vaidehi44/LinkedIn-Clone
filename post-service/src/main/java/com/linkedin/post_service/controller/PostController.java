@@ -34,8 +34,8 @@ public class PostController {
     }
 
     @GetMapping("/users/{userId}/allPosts")
-    public ResponseEntity<List<PostDto>> getAllPostsOfUser() {
-        List<PostDto> posts = postService.getAllPostsOfUser();
+    public ResponseEntity<List<PostDto>> getAllPostsOfUser(@PathVariable Long userId) {
+        List<PostDto> posts = postService.getAllPostsOfUser(userId);
         return ResponseEntity.ok(posts);
     }
 }
